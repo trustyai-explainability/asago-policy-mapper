@@ -6,9 +6,9 @@ import tempfile
 import pytest
 import typer
 import yaml
-from ai_atlas_nexus.ai_risk_ontology.datamodel.ai_risk_ontology import Risk
 from typer.testing import CliRunner
 
+from asago_policy_mapper.catalog import Risk
 from asago_policy_mapper.cli import app
 from asago_policy_mapper.extract.models import RetrievalConfig
 from asago_policy_mapper.extract.plan import resolve_plan
@@ -188,7 +188,7 @@ def test_extract_check_risk_text_warnings_only_when_enabled(monkeypatch, tmp_pat
         pipeline_risks.extend(kwargs["risks"])
         raise _StopAfterRiskLoad
 
-    monkeypatch.setattr("ai_atlas_nexus.AIAtlasNexus", FakeNexus)
+    monkeypatch.setattr("asago_policy_mapper.catalog.load_nexus_risks", lambda d: FakeNexus(d).get_all_risks())
     monkeypatch.setattr("asago_policy_mapper.extract.pipeline.run_extraction", stop)
     policy = tmp_path / "policy.txt"
     policy.write_text("test policy")
@@ -241,7 +241,7 @@ def test_extract_env_values_reach_llm_config(monkeypatch, tmp_path):
         captured["config"] = kwargs["config"]
         raise _StopAfterRiskLoad
 
-    monkeypatch.setattr("ai_atlas_nexus.AIAtlasNexus", FakeNexus)
+    monkeypatch.setattr("asago_policy_mapper.catalog.load_nexus_risks", lambda d: FakeNexus(d).get_all_risks())
     monkeypatch.setattr("asago_policy_mapper.extract.pipeline.run_extraction", stop)
     policy = tmp_path / "policy.txt"
     policy.write_text("test policy")
@@ -333,7 +333,7 @@ def test_extract_blank_nexus_base_dir_behaves_like_unset(monkeypatch, tmp_path):
     ]
 
     with (
-        patch("ai_atlas_nexus.AIAtlasNexus", FakeNexus),
+        patch("asago_policy_mapper.catalog.load_nexus_risks", lambda d: FakeNexus(d).get_all_risks()),
         patch("asago_policy_mapper.extract.pipeline.run_extraction", fake_run_extraction),
     ):
         # An explicit empty option reaches the command body as '' (click treats
@@ -628,7 +628,7 @@ def test_load_risk_catalog_merges_custom_risks_and_counts(monkeypatch, tmp_path)
         def get_all_risks(self):
             return nexus_risks
 
-    monkeypatch.setattr("ai_atlas_nexus.AIAtlasNexus", FakeNexus)
+    monkeypatch.setattr("asago_policy_mapper.catalog.load_nexus_risks", lambda d: FakeNexus(d).get_all_risks())
 
     all_risks, custom_count = _load_risk_catalog(str(tmp_path), custom)
 
@@ -651,7 +651,7 @@ def test_load_risk_catalog_collision_warns_on_stderr(monkeypatch, tmp_path, caps
         def get_all_risks(self):
             return [Risk(id="r1", name="r1", description="A risk.", isDefinedByTaxonomy="test", type="Risk")]
 
-    monkeypatch.setattr("ai_atlas_nexus.AIAtlasNexus", FakeNexus)
+    monkeypatch.setattr("asago_policy_mapper.catalog.load_nexus_risks", lambda d: FakeNexus(d).get_all_risks())
     colliding = [Risk(id="r1", name="dup", description="Collides.", isDefinedByTaxonomy="custom", type="Risk")]
 
     _load_risk_catalog(str(tmp_path), colliding)
@@ -676,7 +676,7 @@ def test_load_risk_catalog_excludes_excluded_taxonomies(monkeypatch, tmp_path):
         def get_all_risks(self):
             return nexus_risks
 
-    monkeypatch.setattr("ai_atlas_nexus.AIAtlasNexus", FakeNexus)
+    monkeypatch.setattr("asago_policy_mapper.catalog.load_nexus_risks", lambda d: FakeNexus(d).get_all_risks())
 
     all_risks, _ = _load_risk_catalog(str(tmp_path), [])
 
@@ -693,12 +693,55 @@ def test_load_risk_catalog_without_custom_risks(monkeypatch, tmp_path):
         def get_all_risks(self):
             return [Risk(id="r1", name="r1", description="A risk.", isDefinedByTaxonomy="test", type="Risk")]
 
-    monkeypatch.setattr("ai_atlas_nexus.AIAtlasNexus", FakeNexus)
+    monkeypatch.setattr("asago_policy_mapper.catalog.load_nexus_risks", lambda d: FakeNexus(d).get_all_risks())
 
     all_risks, custom_count = _load_risk_catalog(str(tmp_path), [])
 
     assert len(all_risks) == 1
     assert custom_count == 0
+
+
+def test_load_risk_catalog_custom_only_without_nexus_dir(monkeypatch, capsys):
+    """No Nexus data directory plus custom risks: run on the custom risks alone, without reading Nexus."""
+    from asago_policy_mapper.cli import _load_risk_catalog
+
+    def fail_if_called(base_dir):
+        raise AssertionError("Nexus catalog must not be read when no directory is set")
+
+    monkeypatch.setattr("asago_policy_mapper.catalog.load_nexus_risks", fail_if_called)
+    custom = [Risk(id="c1", name="c1", description="Custom risk.", isDefinedByTaxonomy="mine", type="Risk")]
+
+    all_risks, custom_count = _load_risk_catalog(None, custom)
+
+    assert [r.id for r in all_risks] == ["c1"]
+    assert custom_count == 1
+    assert "using custom taxonomy risks only" in capsys.readouterr().err
+
+
+def test_load_risk_catalog_without_nexus_dir_or_custom_risks_fails_with_hint(capsys):
+    """Neither a Nexus data directory nor custom risks: exit 1 with setup instructions."""
+    import typer
+
+    from asago_policy_mapper.cli import _load_risk_catalog
+
+    with pytest.raises(typer.Exit) as exc_info:
+        _load_risk_catalog(None, [])
+
+    assert exc_info.value.exit_code == 1
+    err = capsys.readouterr().err
+    assert "No Nexus data directory set" in err
+    assert "--custom-taxonomy" in err
+
+
+def test_load_risk_catalog_missing_nexus_dir_fails(tmp_path, capsys):
+    import typer
+
+    from asago_policy_mapper.cli import _load_risk_catalog
+
+    with pytest.raises(typer.Exit):
+        _load_risk_catalog(str(tmp_path / "missing"), [])
+
+    assert "Nexus data directory not found" in capsys.readouterr().err
 
 
 # --- _write_extraction_outputs unit tests ---
