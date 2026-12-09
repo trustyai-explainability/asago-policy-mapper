@@ -261,11 +261,18 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
-The risk catalog ships with the [`ai-atlas-nexus`](https://pypi.org/project/ai-atlas-nexus/) PyPI package, pinned in `pyproject.toml` — no local clone is needed. `uv sync` installs the pinned version and its data together, so the catalog and the ontology models always match.
+### Nexus risk data
 
-The catalog content is pinned by tests: `tests/test_nexus_pin_equivalence.py` asserts the filtered population (560 risks), the per-taxonomy histogram and a sha256 fingerprint over the sorted per-risk `id`, `taxonomy`, `name` and `description` triples, so an upgrade that changes any of them fails the suite instead of shifting retrieval results silently. When you upgrade the pin deliberately, review the catalog diff (the slow test in that file compares old vs new content when `NEXUS_PIN_EQUIVALENCE_DIR` points at the old tree), then update the expected counts and fingerprint together — the re-measure command is in the file's comments.
+The package does not bundle the AI Atlas Nexus risk catalog. Clone the Nexus data and point `NEXUS_BASE_DIR` (or `--nexus-base-dir`) at the clone, or at its `src/ai_atlas_nexus/data/knowledge_graph` folder:
 
-Optional override: `NEXUS_BASE_DIR` env var or `--nexus-base-dir` flag points the pipeline at a local [ai-atlas-nexus](https://github.com/IBM/ai-atlas-nexus) clone checkout instead (an escape hatch for experimenting with unreleased data). The clone must be laid out like a checkout (`<clone>/src/ai_atlas_nexus/data`), and its data files are validated at startup against the ontology models of the installed library version — a mismatch fails with pydantic validation errors. An empty value behaves exactly like unset.
+```bash
+git clone --depth 1 --branch v1.2.5 https://github.com/IBM/ai-atlas-nexus
+export NEXUS_BASE_DIR=$PWD/ai-atlas-nexus
+```
+
+The same folder feeds the risk catalog and the Nexus-sourced mitigation data (NIST AI RMF and AIUC-1 action descriptions, MIT and CREDO mappings). The package reads the YAML files directly; it does not need the `ai-atlas-nexus` library at runtime. Without a Nexus folder, `extract` runs on `--custom-taxonomy` risks alone, or exits with setup instructions when none are given. An empty value behaves like unset.
+
+The tested Nexus version is 1.2.5. `ai-atlas-nexus==1.2.5` is a dev dependency used only by the tests: `tests/test_nexus_pin_equivalence.py` loads its data through the package's reader and asserts the filtered population (560 risks), the per-taxonomy histogram and a sha256 fingerprint over the sorted per-risk `id`, `taxonomy`, `name` and `description` triples, and compares the reader with the library field by field. When you move to a newer Nexus release deliberately, review the catalog diff (the slow test in that file compares old vs new content when `NEXUS_PIN_EQUIVALENCE_DIR` points at the old tree), then update the expected counts and fingerprint together — the re-measure command is in the file's comments.
 
 ## Usage
 
