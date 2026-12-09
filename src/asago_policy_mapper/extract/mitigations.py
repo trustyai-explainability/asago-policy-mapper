@@ -5,6 +5,7 @@ from pathlib import Path
 
 import yaml
 
+from asago_policy_mapper.catalog import knowledge_graph_dir
 from asago_policy_mapper.extract.models import MitigationRef, RiskMatch
 
 logger = logging.getLogger(__name__)
@@ -45,18 +46,15 @@ def load_mitigation_index(
     return index
 
 
-def _nexus_knowledge_graph_dir(nexus_base_dir: Path | str | None) -> Path:
-    """Resolve the Nexus knowledge_graph directory.
+def _nexus_knowledge_graph_dir(nexus_base_dir: Path | str | None) -> Path | None:
+    """Resolve the Nexus knowledge_graph directory, or None when no Nexus data is set.
 
-    Defaults to the installed ai-atlas-nexus package data. When
-    ``nexus_base_dir`` is given, it points at a local clone checkout
-    (escape hatch for experimentation; layout: ``<clone>/src/ai_atlas_nexus/data``).
+    ``nexus_base_dir`` is the same path the risk catalog is read from: a Nexus
+    clone root or its knowledge_graph folder. Without it, only local data is used.
     """
-    if nexus_base_dir is not None:
-        return Path(nexus_base_dir) / "src" / "ai_atlas_nexus" / "data" / "knowledge_graph"
-    from ai_atlas_nexus.data import get_data_path
-
-    return Path(get_data_path())
+    if nexus_base_dir is None:
+        return None
+    return knowledge_graph_dir(nexus_base_dir)
 
 
 def build_action_descriptions(
@@ -68,11 +66,13 @@ def build_action_descriptions(
     data_dir = data_dir or _DATA_DIR
     descs: dict[str, str] = {}
 
-    sources = [
-        (kg / "nist_ai_rmf_actions_data.yaml", "actions"),
-        (kg / "aiuc1_data.yaml", "rules"),
-        (data_dir / "owasp_llm_2.0_actions_data.yaml", "actions"),
-    ]
+    sources: list[tuple[Path, str]] = []
+    if kg is not None:
+        sources += [
+            (kg / "nist_ai_rmf_actions_data.yaml", "actions"),
+            (kg / "aiuc1_data.yaml", "rules"),
+        ]
+    sources.append((data_dir / "owasp_llm_2.0_actions_data.yaml", "actions"))
     for path, key in sources:
         if not path.exists():
             continue
@@ -89,7 +89,7 @@ def build_action_descriptions(
 
 def build_risk_crossmap(nexus_base_dir: Path | str | None = None) -> dict[str, set[str]]:
     """Build non-atlas-risk-id → set[atlas-risk-id] from Nexus + local mapping files."""
-    kg = _nexus_knowledge_graph_dir(nexus_base_dir) / "mappings"
+    kg = _nexus_knowledge_graph_dir(nexus_base_dir)
     crossmap: dict[str, set[str]] = {}
 
     nexus_files = [
@@ -101,7 +101,8 @@ def build_risk_crossmap(nexus_base_dir: Path | str | None = None) -> dict[str, s
     ]
     predicates = ("close_mappings", "related_mappings", "broad_mappings", "exact_mappings")
 
-    for path in [kg / f for f in nexus_files] + local_files:
+    nexus_paths = [kg / "mappings" / f for f in nexus_files] if kg is not None else []
+    for path in nexus_paths + local_files:
         if not path.exists():
             continue
         with open(path) as f:

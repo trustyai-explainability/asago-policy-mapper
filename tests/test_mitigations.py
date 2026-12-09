@@ -246,15 +246,14 @@ def test_build_action_descriptions_from_mock_nexus(tmp_path):
     assert len(descs) == 3
 
 
-def test_build_action_descriptions_default_uses_installed_package_data():
-    """Without an override, the loaders read the installed ai-atlas-nexus package data.
+def test_build_action_descriptions_reads_knowledge_graph_folder():
+    """A knowledge_graph folder (not only a clone root) is accepted as the Nexus data path.
 
-    Regression test for the PyPI pin migration: the default path must come
-    from ai_atlas_nexus.data.get_data_path(), not a clone-checkout layout.
+    Uses the pinned Nexus data installed in the dev environment.
     """
     from ai_atlas_nexus.data import get_data_path
 
-    descs = build_action_descriptions()
+    descs = build_action_descriptions(get_data_path())
 
     kg = Path(get_data_path())
     expected_sources = [
@@ -271,11 +270,11 @@ def test_build_action_descriptions_default_uses_installed_package_data():
     assert len(descs) > 0
 
 
-def test_build_risk_crossmap_default_uses_installed_package_data():
-    """Without an override, the crossmap reads the installed package mappings."""
+def test_build_risk_crossmap_reads_knowledge_graph_folder():
+    """The crossmap reads the mappings of a knowledge_graph folder given directly."""
     from ai_atlas_nexus.data import get_data_path
 
-    crossmap = build_risk_crossmap()
+    crossmap = build_risk_crossmap(get_data_path())
 
     kg = Path(get_data_path()) / "mappings"
     for name in ("mit-ai-risk-repository_ibm-risk-atlas_from_tsv_data.yaml", "credo-ucf.sssom_from_tsv_data.yaml"):
@@ -293,6 +292,28 @@ def test_build_risk_crossmap_default_uses_installed_package_data():
                         if non_atlas != atlas:
                             assert atlas in crossmap.get(non_atlas, set())
     assert len(crossmap) > 0
+
+
+def test_build_action_descriptions_without_nexus_uses_local_data_only(tmp_path):
+    """With no Nexus data path, only the local action file is read (no installed-package fallback)."""
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "owasp_llm_2.0_actions_data.yaml").write_text(
+        yaml.dump({"actions": [{"id": "owasp-act-1", "description": "Local action. "}]})
+    )
+
+    assert build_action_descriptions(None, data_dir=data_dir) == {"owasp-act-1": "Local action."}
+
+
+def test_build_risk_crossmap_without_nexus_uses_local_files_only(monkeypatch, tmp_path):
+    """With no Nexus data path, only the local AIR crossmap is read."""
+    import asago_policy_mapper.extract.mitigations as mitigations_module
+
+    air = tmp_path / "air.yaml"
+    air.write_text(yaml.dump({"entries": [{"id": "ai-risk-x", "close_mappings": ["atlas-y"]}]}))
+    monkeypatch.setattr(mitigations_module, "_DEFAULT_AIR_CROSSMAP_PATH", air)
+
+    assert build_risk_crossmap(None) == {"ai-risk-x": {"atlas-y"}}
 
 
 def test_build_action_descriptions_missing_files(tmp_path):
