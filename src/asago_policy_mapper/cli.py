@@ -172,14 +172,13 @@ def _load_custom_risks(custom_taxonomy) -> list:
 
 
 def _load_risk_catalog(nexus_base_dir, loaded_custom_risks) -> tuple[list, int]:
-    """Load Nexus risks (minus excluded taxonomies, with description overrides) and merge custom risks.
+    """Load Nexus risks (minus excluded taxonomies) and merge custom risks.
 
     Returns (all_risks, custom_risk_count); colliding custom risk ids are skipped with a warning.
     With no Nexus data directory set, custom risks alone are used; with neither, the command fails
     with setup instructions.
     """
     from asago_policy_mapper import catalog
-    from asago_policy_mapper.taxonomy import apply_description_overrides
 
     if nexus_base_dir is None and loaded_custom_risks:
         typer.echo(
@@ -192,9 +191,7 @@ def _load_risk_catalog(nexus_base_dir, loaded_custom_risks) -> tuple[list, int]:
             nexus_risks = catalog.load_nexus_risks(nexus_base_dir)
         except catalog.NexusDataNotFoundError as exc:
             _fail_validation(str(exc))
-    all_risks = apply_description_overrides(
-        r for r in nexus_risks if getattr(r, "isDefinedByTaxonomy", "") not in EXCLUDED_TAXONOMIES
-    )
+    all_risks = [r for r in nexus_risks if getattr(r, "isDefinedByTaxonomy", "") not in EXCLUDED_TAXONOMIES]
 
     custom_risk_count = 0
     if loaded_custom_risks:
