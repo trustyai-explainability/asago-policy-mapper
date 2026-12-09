@@ -1,4 +1,11 @@
-"""Catalog equivalence tests for the ai-atlas-nexus PyPI pin.
+"""Catalog equivalence tests for the ai-atlas-nexus PyPI pin and the package's own reader.
+
+The package reads the Nexus catalog with its own reader (asago_policy_mapper.catalog)
+instead of the ai-atlas-nexus library, which is a dev-only dependency. The pinned
+population, histogram and fingerprint below are asserted on the catalog loaded
+through that reader from the pinned Nexus data, so matching them proves the reader
+yields the catalog the library produced. test_reader_matches_library compares the
+two directly, field by field.
 
 The migration from the git pin (commit c7a53040, declared as @main) to
 ai-atlas-nexus==1.2.5 must not change the risk catalog the pipeline
@@ -12,7 +19,10 @@ silently.
 
 import pytest
 
+from asago_policy_mapper.catalog import Risk, load_nexus_risks
 from asago_policy_mapper.cli import EXCLUDED_TAXONOMIES
+
+pytest.importorskip("ai_atlas_nexus", reason="pinned Nexus data comes from the dev-only ai-atlas-nexus package")
 
 # Filtered risk population of the pinned-commit catalog, verified identical
 # for the 1.2.5 wheel during the pin migration (same 560 IDs, same names and
@@ -41,8 +51,9 @@ _TAXONOMY_HISTOGRAM = {
 #   1. Review the catalog diff (the slow test with NEXUS_PIN_EQUIVALENCE_DIR
 #      set compares old vs new content).
 #   2. Re-measure: uv run python -c "from asago_policy_mapper.cli import \
-#      EXCLUDED_TAXONOMIES; from ai_atlas_nexus import AIAtlasNexus; \
-#      import hashlib; risks=[r for r in AIAtlasNexus().get_all_risks() \
+#      EXCLUDED_TAXONOMIES; from asago_policy_mapper.catalog import load_nexus_risks; \
+#      from ai_atlas_nexus.data import get_data_path; \
+#      import hashlib; risks=[r for r in load_nexus_risks(get_data_path()) \
 #      if getattr(r,'isDefinedByTaxonomy','') not in EXCLUDED_TAXONOMIES]; \
 #      print(hashlib.sha256('\n'.join(sorted(f'{r.id}|{r.isDefinedByTaxonomy}|{r.name}|{r.description}' \
 #      for r in risks)).encode()).hexdigest())"
@@ -51,15 +62,50 @@ _TAXONOMY_HISTOGRAM = {
 EXPECTED_CATALOG_FINGERPRINT = "9c091edf84586c36096cb1b1041c40c9ac9401ab2491b729229537d524fc2483"
 
 
-def _filtered_risks(nexus):
-    return [r for r in nexus.get_all_risks() if getattr(r, "isDefinedByTaxonomy", "") not in EXCLUDED_TAXONOMIES]
+def _filtered(risks):
+    return [r for r in risks if getattr(r, "isDefinedByTaxonomy", "") not in EXCLUDED_TAXONOMIES]
+
+
+def _pinned_data_dir():
+    from ai_atlas_nexus.data import get_data_path
+
+    return get_data_path()
+
+
+def _reader_risks():
+    """The filtered catalog as production loads it: our reader over the pinned Nexus data."""
+    return _filtered(load_nexus_risks(_pinned_data_dir()))
+
+
+def _library_all_risks():
+    from ai_atlas_nexus import AIAtlasNexus
+
+    return AIAtlasNexus().get_all_risks()
+
+
+def _comparable(value):
+    if value in (None, "", []):
+        return None
+    return sorted(map(str, value)) if isinstance(value, list) else str(value)
+
+
+def test_reader_matches_library():
+    """Our reader yields the library's risks: same ids, same order, same values for every model field."""
+    reader, library = load_nexus_risks(_pinned_data_dir()), _library_all_risks()
+
+    assert [r.id for r in reader] == [r.id for r in library]
+    mismatches = [
+        (ours.id, field)
+        for ours, theirs in zip(reader, library)
+        for field in Risk.model_fields
+        if _comparable(getattr(ours, field)) != _comparable(getattr(theirs, field, None))
+    ]
+    assert mismatches == []
 
 
 def test_installed_package_catalog_matches_pinned_population():
-    """The installed ai-atlas-nexus catalog yields the pinned 560 filtered risks."""
-    from ai_atlas_nexus import AIAtlasNexus
-
-    risks = _filtered_risks(AIAtlasNexus())
+    """The catalog read from the pinned Nexus data yields the pinned 560 filtered risks."""
+    risks = _reader_risks()
 
     assert len(risks) == EXPECTED_FILTERED_RISKS
 
@@ -68,9 +114,7 @@ def test_installed_package_catalog_taxonomy_histogram():
     """The filtered risks keep the pinned per-taxonomy distribution."""
     from collections import Counter
 
-    from ai_atlas_nexus import AIAtlasNexus
-
-    risks = _filtered_risks(AIAtlasNexus())
+    risks = _reader_risks()
 
     histogram = Counter(r.isDefinedByTaxonomy for r in risks)
     assert dict(histogram) == _TAXONOMY_HISTOGRAM
@@ -87,9 +131,7 @@ def test_installed_package_catalog_content_fingerprint():
     """
     import hashlib
 
-    from ai_atlas_nexus import AIAtlasNexus
-
-    risks = _filtered_risks(AIAtlasNexus())
+    risks = _reader_risks()
 
     payload = "\n".join(sorted(f"{r.id}|{r.isDefinedByTaxonomy}|{r.name}|{r.description}" for r in risks))
     fingerprint = hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -99,18 +141,14 @@ def test_installed_package_catalog_content_fingerprint():
 
 def test_installed_package_catalog_excludes_no_excluded_taxonomy():
     """No excluded taxonomy leaks into the filtered catalog."""
-    from ai_atlas_nexus import AIAtlasNexus
-
-    risks = _filtered_risks(AIAtlasNexus())
+    risks = _reader_risks()
 
     assert all(r.isDefinedByTaxonomy not in EXCLUDED_TAXONOMIES for r in risks)
 
 
 def test_installed_package_catalog_risk_ids_unique():
     """Risk IDs are unique after filtering (variant collapsing relies on distinct IDs)."""
-    from ai_atlas_nexus import AIAtlasNexus
-
-    risks = _filtered_risks(AIAtlasNexus())
+    risks = _reader_risks()
 
     ids = [r.id for r in risks]
     assert len(ids) == len(set(ids))
@@ -161,8 +199,6 @@ def test_pinned_commit_catalog_matches_installed_package():
     )
     pinned = {k: tuple(v) for k, v in json.loads(proc.stdout).items()}
 
-    from ai_atlas_nexus import AIAtlasNexus
-
-    installed = {r.id: (r.name, r.description) for r in _filtered_risks(AIAtlasNexus())}
+    installed = {r.id: (r.name, r.description) for r in _reader_risks()}
 
     assert pinned == installed

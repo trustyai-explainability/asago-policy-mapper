@@ -12,7 +12,6 @@ dependencies = [
     "docling>=2.0,<3.0",
     "torch>=2.11,<2.16",
     "transformers>=5.5,<5.26",
-    "ai-atlas-nexus==1.2.5",
     "sentence-transformers>=3.0",
     "rank-bm25>=0.2",
     "spacy>=3.7",
@@ -44,6 +43,9 @@ markers = [
 
 [dependency-groups]
 dev = [
+    # Dev/test only: the runtime reads Nexus data with asago_policy_mapper.catalog.
+    # Pinned so tests/test_nexus_pin_equivalence.py checks the reader against this version.
+    "ai-atlas-nexus==1.2.5",
     "pytest>=8.0",
     "dspy>=2.6",
     "pytest-crap>=0.3.0",
@@ -62,7 +64,7 @@ check_untyped_defs = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["rank_bm25.*", "ai_atlas_nexus.*"]
+module = ["rank_bm25.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

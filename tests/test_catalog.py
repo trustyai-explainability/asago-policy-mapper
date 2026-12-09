@@ -120,6 +120,63 @@ def test_directory_without_risks_raises(tmp_path):
         load_nexus_risks(tmp_path / "kg")
 
 
+_WITHOUT_NEXUS_SCRIPT = """
+import importlib.abc, sys
+from pathlib import Path
+
+
+class BlockNexus(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path=None, target=None):
+        if name == "ai_atlas_nexus" or name.startswith("ai_atlas_nexus."):
+            raise ModuleNotFoundError(f"blocked: {name}")
+        return None
+
+
+sys.meta_path.insert(0, BlockNexus())
+
+import asago_policy_mapper.extract.pipeline  # noqa: F401  (the whole extraction stack imports)
+from asago_policy_mapper.cli import _load_risk_catalog
+from asago_policy_mapper.extract.mitigations import build_action_descriptions, build_risk_crossmap
+from asago_policy_mapper.taxonomy import load_custom_taxonomy
+
+kg, custom = Path(sys.argv[1]), Path(sys.argv[2])
+risks, _ = _load_risk_catalog(str(kg), load_custom_taxonomy(custom))
+assert {r.id for r in risks} == {"a-1", "a-2", "my-1"}, [r.id for r in risks]
+custom_only, _ = _load_risk_catalog(None, load_custom_taxonomy(custom))
+assert [r.id for r in custom_only] == ["my-1"]
+build_action_descriptions(str(kg))
+build_action_descriptions(None)
+build_risk_crossmap(str(kg))
+build_risk_crossmap(None)
+assert not any(m.startswith("ai_atlas_nexus") for m in sys.modules)
+print("ok")
+"""
+
+
+def test_runs_without_ai_atlas_nexus_installed(kg, tmp_path):
+    """Catalog, custom taxonomy and mitigation loading work with the ai_atlas_nexus import blocked."""
+    import subprocess
+    import sys
+
+    custom = tmp_path / "custom.yaml"
+    _write(
+        custom,
+        {
+            "taxonomy": {"id": "mine", "name": "My taxonomy"},
+            "risks": [{"id": "my-1", "name": "My risk", "description": "A custom risk description."}],
+        },
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", _WITHOUT_NEXUS_SCRIPT, str(kg), str(custom)],
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    assert proc.stdout.strip().endswith("ok")
+
+
 def test_risk_model_defaults():
     risk = Risk(id="r")
 
