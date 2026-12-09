@@ -74,6 +74,10 @@ def _assign_labels(
 # ── Source collectors ─────────────────────────────────────────────────────
 
 
+# Source files kept in the repo for rebuilding the index but not shipped in the package
+# (third-party text); looked up here before the package data directory.
+_REPO_SOURCE_DIR = Path(__file__).resolve().parent / "data"
+
 _SOURCES = [
     ("owasp_llm_2.0_actions_data.yaml", "owasp-llm-2.0"),
     ("nist_ai_rmf_actions_to_atlas_data.yaml", "nist-ai-rmf"),
@@ -139,7 +143,8 @@ def main():
     print("Collecting mitigations from 3 sources (all direct mappings):")
     source_stats = {}
     for filename, source in _SOURCES:
-        links = _collect_source(data_dir, filename, source, index)
+        source_dir = _REPO_SOURCE_DIR if (_REPO_SOURCE_DIR / filename).exists() else data_dir
+        links = _collect_source(source_dir, filename, source, index)
         label = source.upper().replace("-", " ").split()[0]
         source_stats[source] = links
         print(f"  {label:6s}: {links} action-risk links")
