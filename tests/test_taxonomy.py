@@ -1,8 +1,8 @@
 from pathlib import Path
 
 import pytest
-from ai_atlas_nexus.ai_risk_ontology.datamodel.ai_risk_ontology import Risk
 
+from asago_policy_mapper.catalog import Risk
 from asago_policy_mapper.taxonomy import (
     _DESCRIPTION_OVERRIDES,
     apply_description_overrides,

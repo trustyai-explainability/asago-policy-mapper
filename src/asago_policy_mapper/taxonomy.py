@@ -6,8 +6,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import yaml
-from ai_atlas_nexus.ai_risk_ontology.datamodel.ai_risk_ontology import Risk
 
+from asago_policy_mapper.catalog import Risk
 from asago_policy_mapper.evals.eval import _TAXONOMY_PREFIXES
 
 logger = logging.getLogger(__name__)
@@ -96,7 +96,7 @@ def warn_unterminated_descriptions(risks: Iterable[Risk]) -> list[str]:
         logger.warning(
             "Risk '%s' description lacks closing punctuation - text may be truncated: ...%s",
             risk.id,
-            risk.description.strip()[-60:],
+            (risk.description or "").strip()[-60:],
         )
     return [risk.id for risk in flagged]
 
