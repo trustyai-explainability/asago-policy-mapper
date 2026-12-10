@@ -530,7 +530,7 @@ def extract(
     judge_prompt: str = typer.Option(
         "judge_risk",
         "--judge-prompt",
-        help="Judge prompt template name (judge_risk, judge_risk_gepa, judge_risk_gepa_demos)",
+        help="Judge prompt template name (judge_risk, judge_risk_gepa)",
     ),
     judge_context_tokens: int = typer.Option(
         0,
