@@ -6,7 +6,6 @@
 atlas-accountability-agentic:
 - category: operational
   id: owasp-llm-act-06-06
-  name: Require user approval for high-impact agent actions
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: governance
@@ -20,18 +19,15 @@ atlas-accountability-agentic:
 atlas-attribute-inference-attack:
 - category: technical
   id: owasp-llm-act-02-05
-  name: Incorporate differential privacy
   risk_control: MitigationControl
   source: owasp-llm-2.0
 atlas-confidential-data-in-prompt:
 - category: technical
   id: owasp-llm-act-02-02
-  name: Apply strict input validation for sensitive data
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-02-06
-  name: Educate users on safe LLM usage
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: technical
@@ -41,7 +37,6 @@ atlas-confidential-data-in-prompt:
 atlas-confidential-information-in-data:
 - category: technical
   id: owasp-llm-act-02-01
-  name: Integrate data sanitization techniques
   risk_control: MitigationControl
   source: owasp-llm-2.0
 atlas-copyright-infringement:
@@ -197,12 +192,10 @@ atlas-dangerous-use:
 atlas-data-acquisition:
 - category: operational
   id: owasp-llm-act-03-01
-  name: Vet data sources and suppliers
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-04-02
-  name: Vet data vendors and validate outputs
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -257,37 +250,30 @@ atlas-data-bias:
 atlas-data-contamination:
 - category: operational
   id: owasp-llm-act-03-03
-  name: Red team third-party models before adoption
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-03-06
-  name: Use verifiable model sources with integrity checks
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-03-07
-  name: Monitor collaborative model development environments
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-03-08
-  name: Test supplied models for tampering and poisoning
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-04-03
-  name: Sandbox model exposure to unverified data
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-08-02
-  name: Validate knowledge base data integrity
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-08-03
-  name: Review and classify merged knowledge base data
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
@@ -318,42 +304,34 @@ atlas-data-curation:
 atlas-data-poisoning:
 - category: operational
   id: owasp-llm-act-03-08
-  name: Test supplied models for tampering and poisoning
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-04-01
-  name: Track data origins and transformations
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-04-02
-  name: Vet data vendors and validate outputs
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-04-03
-  name: Sandbox model exposure to unverified data
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-04-04
-  name: Use data version control
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-04-06
-  name: Red team for data poisoning robustness
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-04-07
-  name: Monitor training loss for poisoning indicators
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-08-02
-  name: Validate knowledge base data integrity
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
@@ -375,7 +353,6 @@ atlas-data-poisoning:
 atlas-data-privacy-rights:
 - category: governance
   id: owasp-llm-act-02-07
-  name: Ensure transparency in data usage policies
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -441,17 +418,14 @@ atlas-data-privacy-rights:
 atlas-data-provenance:
 - category: operational
   id: owasp-llm-act-03-01
-  name: Vet data sources and suppliers
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-03-04
-  name: Maintain AI and software bill of materials
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-04-01
-  name: Track data origins and transformations
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -550,7 +524,6 @@ atlas-data-transfer:
 atlas-data-usage:
 - category: governance
   id: owasp-llm-act-02-07
-  name: Ensure transparency in data usage policies
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
@@ -560,12 +533,10 @@ atlas-data-usage:
 atlas-data-usage-rights:
 - category: operational
   id: owasp-llm-act-03-01
-  name: Vet data sources and suppliers
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-03-05
-  name: Audit licenses via bill of materials
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -621,7 +592,6 @@ atlas-direct-instructions-attack:
 atlas-evasion-attack:
 - category: technical
   id: owasp-llm-act-10-11
-  name: Train models for adversarial robustness against extraction
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: governance
@@ -688,22 +658,18 @@ atlas-exclusion:
 atlas-exploit-trust-mismatch-agentic:
 - category: technical
   id: owasp-llm-act-06-04
-  name: Minimize extension permissions
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-05
-  name: Execute extensions in user context
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-07
-  name: Implement complete mediation in downstream systems
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-07-04
-  name: Enforce security controls independently from LLM
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
@@ -713,17 +679,14 @@ atlas-exploit-trust-mismatch-agentic:
 atlas-exposing-personal-information:
 - category: technical
   id: owasp-llm-act-02-03
-  name: Enforce access controls for sensitive data
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-02-09
-  name: Implement tokenization and redaction for sensitive content
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-08-01
-  name: Implement permission-aware vector stores
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
@@ -765,33 +728,27 @@ atlas-exposing-personal-information:
 atlas-external-resources-attack-agentic:
 - category: technical
   id: owasp-llm-act-06-03
-  name: Avoid open-ended extensions
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 atlas-extraction-attack:
 - category: technical
   id: owasp-llm-act-03-10
-  name: Encrypt and verify models at AI edge
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-10-02
-  name: Limit exposure of logits and logprobs
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-10-08
-  name: Implement output watermarking
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-10-11
-  name: Train models for adversarial robustness against extraction
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-10-13
-  name: Implement access controls for model repositories
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
@@ -837,7 +794,6 @@ atlas-extraction-attack:
 atlas-function-calling-hallucination-agentic:
 - category: technical
   id: owasp-llm-act-06-01
-  name: Minimize LLM agent extensions
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: operational
@@ -856,27 +812,22 @@ atlas-generated-content-ownership:
 atlas-hallucination:
 - category: technical
   id: owasp-llm-act-04-08
-  name: Use RAG and grounding to reduce hallucination risk
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-09-01
-  name: Use RAG for verified information retrieval
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-09-02
-  name: Fine-tune models to improve output quality
   risk_control: ModificationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-09-03
-  name: Implement cross-checking and human oversight
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-09-04
-  name: Automatically validate key outputs
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
@@ -918,32 +869,26 @@ atlas-hallucination:
 atlas-harmful-code-generation:
 - category: technical
   id: owasp-llm-act-05-01
-  name: Treat model as untrusted user (zero-trust)
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-05-02
-  name: Apply OWASP ASVS for output validation
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-05-03
-  name: Encode model output to prevent code execution
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-05-04
-  name: Use parameterized queries for LLM output
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-05-05
-  name: Employ Content Security Policies for LLM content
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-09-06
-  name: Establish secure coding practices for AI-generated code
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
@@ -1201,7 +1146,6 @@ atlas-improper-usage:
 atlas-inaccessible-training-data:
 - category: operational
   id: owasp-llm-act-03-03
-  name: Red team third-party models before adoption
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -1211,12 +1155,10 @@ atlas-inaccessible-training-data:
 atlas-incomplete-advice:
 - category: operational
   id: owasp-llm-act-09-03
-  name: Implement cross-checking and human oversight
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-09-04
-  name: Automatically validate key outputs
   risk_control: MonitorControl
   source: owasp-llm-2.0
 atlas-incomplete-usage-definition:
@@ -1344,13 +1286,11 @@ atlas-incorrect-risk-testing:
 atlas-indirect-instructions-attack:
 - category: technical
   id: owasp-llm-act-01-06
-  name: Segregate and identify external content
   risk_control: MitigationControl
   source: owasp-llm-2.0
 atlas-ip-information-in-prompt:
 - category: technical
   id: owasp-llm-act-02-02
-  name: Apply strict input validation for sensitive data
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
@@ -1360,27 +1300,22 @@ atlas-ip-information-in-prompt:
 atlas-jailbreaking:
 - category: technical
   id: owasp-llm-act-01-01
-  name: Constrain model behavior via system prompt
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-01-03
-  name: Implement input and output filtering
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-01-07
-  name: Conduct adversarial testing for prompt injection
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-07-02
-  name: Do not rely on system prompts for behavior control
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-07-03
-  name: Implement guardrails outside the LLM
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
@@ -1439,13 +1374,11 @@ atlas-lack-domain-expertise:
 atlas-lack-of-ai-agent-transparency-agentic:
 - category: operational
   id: owasp-llm-act-06-09
-  name: Log and monitor agent extension activity
   risk_control: MonitorControl
   source: owasp-llm-2.0
 atlas-lack-of-data-transparency:
 - category: operational
   id: owasp-llm-act-03-04
-  name: Maintain AI and software bill of materials
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -1467,12 +1400,10 @@ atlas-lack-of-data-transparency:
 atlas-lack-of-model-transparency:
 - category: operational
   id: owasp-llm-act-10-14
-  name: Use centralized ML model registry
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-10-15
-  name: Implement automated MLOps deployment governance
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
@@ -1589,7 +1520,6 @@ atlas-legal-accountability:
 atlas-membership-inference-attack:
 - category: technical
   id: owasp-llm-act-02-05
-  name: Incorporate differential privacy
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
@@ -1599,22 +1529,18 @@ atlas-membership-inference-attack:
 atlas-misaligned-actions-agentic:
 - category: technical
   id: owasp-llm-act-06-01
-  name: Minimize LLM agent extensions
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-02
-  name: Minimize extension functionality
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-03
-  name: Avoid open-ended extensions
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-06-06
-  name: Require user approval for high-impact agent actions
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: technical
@@ -1628,7 +1554,6 @@ atlas-misaligned-actions-agentic:
 atlas-model-usage-rights:
 - category: governance
   id: owasp-llm-act-03-05
-  name: Audit licenses via bill of materials
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -1638,12 +1563,10 @@ atlas-model-usage-rights:
 atlas-non-disclosure:
 - category: governance
   id: owasp-llm-act-09-05
-  name: Communicate misinformation risks to users
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-09-07
-  name: Design APIs and UIs for responsible LLM use
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: governance
@@ -1735,32 +1658,26 @@ atlas-output-bias:
 atlas-over-or-under-reliance:
 - category: operational
   id: owasp-llm-act-01-05
-  name: Require human approval for high-risk actions
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-01
-  name: Minimize LLM agent extensions
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-06-06
-  name: Require user approval for high-impact agent actions
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-09-03
-  name: Implement cross-checking and human oversight
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-09-07
-  name: Design APIs and UIs for responsible LLM use
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-09-08
-  name: Train users on LLM limitations and verification
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: governance
@@ -1855,12 +1772,10 @@ atlas-overfitting:
 atlas-personal-information-in-data:
 - category: technical
   id: owasp-llm-act-02-01
-  name: Integrate data sanitization techniques
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-02-04
-  name: Utilize federated learning
   risk_control: ModificationControl
   source: owasp-llm-2.0
 - category: operational
@@ -1874,12 +1789,10 @@ atlas-personal-information-in-data:
 atlas-personal-information-in-prompt:
 - category: technical
   id: owasp-llm-act-02-02
-  name: Apply strict input validation for sensitive data
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-02-06
-  name: Educate users on safe LLM usage
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 atlas-plagiarism:
@@ -1931,42 +1844,34 @@ atlas-poor-model-accuracy:
 atlas-prompt-injection:
 - category: technical
   id: owasp-llm-act-01-01
-  name: Constrain model behavior via system prompt
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-01-02
-  name: Define and validate expected output formats
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-01-03
-  name: Implement input and output filtering
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-01-04
-  name: Enforce privilege control and least privilege access on LLM
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-01-05
-  name: Require human approval for high-risk actions
   risk_control: InterventionControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-01-06
-  name: Segregate and identify external content
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-01-07
-  name: Conduct adversarial testing for prompt injection
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-07-03
-  name: Implement guardrails outside the LLM
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
@@ -2016,12 +1921,10 @@ atlas-prompt-injection:
 atlas-prompt-leaking:
 - category: technical
   id: owasp-llm-act-02-08
-  name: Conceal system preamble from users
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-07-01
-  name: Separate sensitive data from system prompts
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: technical
@@ -2031,24 +1934,20 @@ atlas-prompt-leaking:
 atlas-prompt-priming:
 - category: technical
   id: owasp-llm-act-01-01
-  name: Constrain model behavior via system prompt
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-01-07
-  name: Conduct adversarial testing for prompt injection
   risk_control: MonitorControl
   source: owasp-llm-2.0
 atlas-redundant-actions-agentic:
 - category: technical
   id: owasp-llm-act-06-08
-  name: Rate limit agent actions
   risk_control: ReductionControl
   source: owasp-llm-2.0
 atlas-reidentification:
 - category: technical
   id: owasp-llm-act-02-05
-  name: Incorporate differential privacy
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: operational
@@ -2058,22 +1957,18 @@ atlas-reidentification:
 atlas-revealing-confidential-information:
 - category: technical
   id: owasp-llm-act-02-03
-  name: Enforce access controls for sensitive data
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-02-09
-  name: Implement tokenization and redaction for sensitive content
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-07-01
-  name: Separate sensitive data from system prompts
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-08-01
-  name: Implement permission-aware vector stores
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: governance
@@ -2114,12 +2009,10 @@ atlas-social-hacking-attack:
 atlas-spreading-disinformation:
 - category: technical
   id: owasp-llm-act-09-01
-  name: Use RAG for verified information retrieval
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: governance
   id: owasp-llm-act-09-05
-  name: Communicate misinformation risks to users
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: technical
@@ -2178,22 +2071,18 @@ atlas-toxic-output:
 atlas-unauthorized-use-agentic:
 - category: technical
   id: owasp-llm-act-06-02
-  name: Minimize extension functionality
   risk_control: AvoidanceControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-04
-  name: Minimize extension permissions
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-05
-  name: Execute extensions in user context
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
   id: owasp-llm-act-06-07
-  name: Implement complete mediation in downstream systems
   risk_control: MitigationControl
   source: owasp-llm-2.0
 - category: technical
@@ -2240,7 +2129,6 @@ atlas-unexplainable-output:
 atlas-unexplainable-untraceable-actions-agentic:
 - category: operational
   id: owasp-llm-act-06-09
-  name: Log and monitor agent extension activity
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance
@@ -2301,12 +2189,10 @@ atlas-unrepresentative-risk-testing:
 atlas-untraceable-attribution:
 - category: operational
   id: owasp-llm-act-03-04
-  name: Maintain AI and software bill of materials
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: operational
   id: owasp-llm-act-03-06
-  name: Use verifiable model sources with integrity checks
   risk_control: MonitorControl
   source: owasp-llm-2.0
 - category: governance

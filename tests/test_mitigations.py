@@ -225,25 +225,9 @@ def test_build_action_descriptions_from_mock_nexus(tmp_path):
         )
     )
 
-    # Local OWASP data
-    data_dir = tmp_path / "local_data"
-    data_dir.mkdir()
-    (data_dir / "owasp_llm_2.0_actions_data.yaml").write_text(
-        yaml.dump(
-            {
-                "actions": [
-                    {"id": "owasp-act-01-01", "description": "Constrain model inputs"},
-                ]
-            }
-        )
-    )
+    descs = build_action_descriptions(tmp_path)
 
-    descs = build_action_descriptions(tmp_path, data_dir=data_dir)
-
-    assert descs["GV-1.2-003"] == "Establish AI governance"
-    assert descs["aiuc1-req-a1"] == "Ensure transparency"
-    assert descs["owasp-act-01-01"] == "Constrain model inputs"
-    assert len(descs) == 3
+    assert descs == {"GV-1.2-003": "Establish AI governance", "aiuc1-req-a1": "Ensure transparency"}
 
 
 def test_build_action_descriptions_reads_knowledge_graph_folder():
@@ -294,15 +278,9 @@ def test_build_risk_crossmap_reads_knowledge_graph_folder():
     assert len(crossmap) > 0
 
 
-def test_build_action_descriptions_without_nexus_uses_local_data_only(tmp_path):
-    """With no Nexus data path, only the local action file is read (no installed-package fallback)."""
-    data_dir = tmp_path / "data"
-    data_dir.mkdir()
-    (data_dir / "owasp_llm_2.0_actions_data.yaml").write_text(
-        yaml.dump({"actions": [{"id": "owasp-act-1", "description": "Local action. "}]})
-    )
-
-    assert build_action_descriptions(None, data_dir=data_dir) == {"owasp-act-1": "Local action."}
+def test_build_action_descriptions_without_nexus_is_empty():
+    """With no Nexus data path there are no action descriptions (no installed-package fallback)."""
+    assert build_action_descriptions(None) == {}
 
 
 def test_build_risk_crossmap_without_nexus_uses_local_files_only(monkeypatch, tmp_path):
@@ -317,11 +295,8 @@ def test_build_risk_crossmap_without_nexus_uses_local_files_only(monkeypatch, tm
 
 
 def test_build_action_descriptions_missing_files(tmp_path):
-    """Non-existent override dir and data dir return an empty dict."""
-    descs = build_action_descriptions(
-        tmp_path / "nonexistent",
-        data_dir=tmp_path / "also_nonexistent",
-    )
+    """A Nexus data path without the action files returns an empty dict."""
+    descs = build_action_descriptions(tmp_path / "nonexistent")
     assert descs == {}
 
 
@@ -342,9 +317,7 @@ def test_build_action_descriptions_skips_entries_without_id_or_description(tmp_p
         )
     )
 
-    empty_data_dir = tmp_path / "empty_data"
-    empty_data_dir.mkdir()
-    descs = build_action_descriptions(tmp_path, data_dir=empty_data_dir)
+    descs = build_action_descriptions(tmp_path)
 
     assert descs == {"GV-1.1-001": "Valid entry"}
 

@@ -284,7 +284,7 @@ def test_extract_blank_nexus_base_dir_behaves_like_unset(monkeypatch, tmp_path):
         def get_all_risks(self):
             return [Risk(id="r1", name="r1", description="A risk.", isDefinedByTaxonomy="test", type="Risk")]
 
-    def fake_build_action_descriptions(nexus_base_dir=None, data_dir=None):
+    def fake_build_action_descriptions(nexus_base_dir=None):
         received["action_descs"] = nexus_base_dir
         return {}
 

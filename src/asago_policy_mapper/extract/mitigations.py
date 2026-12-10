@@ -57,22 +57,20 @@ def _nexus_knowledge_graph_dir(nexus_base_dir: Path | str | None) -> Path | None
     return knowledge_graph_dir(nexus_base_dir)
 
 
-def build_action_descriptions(
-    nexus_base_dir: Path | str | None = None,
-    data_dir: Path | None = None,
-) -> dict[str, str]:
-    """Build action_id → description lookup from Nexus YAML files and local data."""
-    kg = _nexus_knowledge_graph_dir(nexus_base_dir)
-    data_dir = data_dir or _DATA_DIR
-    descs: dict[str, str] = {}
+def build_action_descriptions(nexus_base_dir: Path | str | None = None) -> dict[str, str]:
+    """Build action_id → description lookup from the Nexus NIST AI RMF and AIUC-1 files.
 
-    sources: list[tuple[Path, str]] = []
-    if kg is not None:
-        sources += [
-            (kg / "nist_ai_rmf_actions_data.yaml", "actions"),
-            (kg / "aiuc1_data.yaml", "rules"),
-        ]
-    sources.append((data_dir / "owasp_llm_2.0_actions_data.yaml", "actions"))
+    The package ships no action descriptions, so with no Nexus data path the lookup is empty.
+    """
+    kg = _nexus_knowledge_graph_dir(nexus_base_dir)
+    descs: dict[str, str] = {}
+    if kg is None:
+        return descs
+
+    sources = [
+        (kg / "nist_ai_rmf_actions_data.yaml", "actions"),
+        (kg / "aiuc1_data.yaml", "rules"),
+    ]
     for path, key in sources:
         if not path.exists():
             continue

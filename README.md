@@ -96,11 +96,11 @@ Per-taxonomy and category-level scores report `null` for a metric that is undefi
 
 `src/asago_policy_mapper/data/atlas_risk_to_actions.yaml` maps 80 Atlas risk IDs to ~552 recommended mitigation actions across 3 frameworks:
 
-- **OWASP LLM Top 10 v2.0** (114 action-risk links) — `scripts/data/owasp_llm_2.0_actions_data.yaml` (kept in the repository for rebuilding the index, not shipped in the package, so OWASP actions carry no description in the output)
+- **OWASP LLM Top 10 v2.0** (114 action-risk links) — `scripts/data/owasp_llm_2.0_actions_data.yaml` (kept in the repository for rebuilding the index, not shipped in the package, so OWASP actions carry no name or description in the output)
 - **NIST AI RMF 600-1** (338 action-risk links) — `src/asago_policy_mapper/data/nist_ai_rmf_actions_to_atlas_data.yaml`
 - **AIUC-1** (100 action-risk links) — `src/asago_policy_mapper/data/aiuc1_actions_to_atlas_data.yaml`
 
-All mappings are direct `hasRelatedRisk: atlas-*` — no transitive cross-framework hops. Each action is categorized as `technical`, `operational`, or `governance` via rules in `src/asago_policy_mapper/data/mitigation_categories.yaml`. Regenerate after data file changes: `python scripts/build_mitigation_index.py`
+All mappings are direct `hasRelatedRisk: atlas-*` — no transitive cross-framework hops. The index stores action ids only, with no names. Each action is categorized as `technical`, `operational`, or `governance` via rules in `src/asago_policy_mapper/data/mitigation_categories.yaml`. Regenerate after data file changes: `python scripts/build_mitigation_index.py`
 
 ### Prompt Templates
 

@@ -100,10 +100,9 @@ def _collect_source(
     for action in raw.get("actions", []):
         atlas_risks = [r for r in action.get("hasRelatedRisk", []) if r.startswith("atlas-")]
         for risk_id in atlas_risks:
-            entry = {"id": action["id"], "source": source}
-            if action.get("name"):
-                entry["name"] = action["name"]
-            index[risk_id].append(entry)
+            # Ids only: action names come from third-party sources (the OWASP
+            # mitigation titles are CC BY-SA) and are not shipped in the package.
+            index[risk_id].append({"id": action["id"], "source": source})
             count += 1
     return count
 
