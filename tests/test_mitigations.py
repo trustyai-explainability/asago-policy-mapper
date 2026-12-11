@@ -235,7 +235,7 @@ def test_build_action_descriptions_reads_knowledge_graph_folder():
 
     Uses the pinned Nexus data installed in the dev environment.
     """
-    from ai_atlas_nexus.data import get_data_path
+    get_data_path = pytest.importorskip("ai_atlas_nexus.data").get_data_path
 
     descs = build_action_descriptions(get_data_path())
 
@@ -256,7 +256,7 @@ def test_build_action_descriptions_reads_knowledge_graph_folder():
 
 def test_build_risk_crossmap_reads_knowledge_graph_folder():
     """The crossmap reads the mappings of a knowledge_graph folder given directly."""
-    from ai_atlas_nexus.data import get_data_path
+    get_data_path = pytest.importorskip("ai_atlas_nexus.data").get_data_path
 
     crossmap = build_risk_crossmap(get_data_path())
 
