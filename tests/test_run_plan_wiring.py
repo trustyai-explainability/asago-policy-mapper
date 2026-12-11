@@ -77,7 +77,8 @@ def _chunk_result(idx: int, *, accepted=(), borderline=(), page=1, section=None)
 
 def _patch_cli_extract(monkeypatch, run_fn=None) -> None:
     monkeypatch.setattr(
-        "ai_atlas_nexus.AIAtlasNexus", lambda base_dir=None: FakeNexus(base_dir=base_dir, risks=[FakeRisk()])
+        "asago_policy_mapper.catalog.load_nexus_risks",
+        lambda base_dir=None: FakeNexus(base_dir=base_dir, risks=[FakeRisk()]).get_all_risks(),
     )
     monkeypatch.setattr(pipeline, "run_extraction", run_fn or (lambda **kw: _fake_result()))
     monkeypatch.setattr(cli, "_attach_mitigations", lambda *a, **kw: None)

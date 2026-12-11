@@ -172,18 +172,26 @@ def _load_custom_risks(custom_taxonomy) -> list:
 
 
 def _load_risk_catalog(nexus_base_dir, loaded_custom_risks) -> tuple[list, int]:
-    """Load Nexus risks (minus excluded taxonomies, with description overrides) and merge custom risks.
+    """Load Nexus risks (minus excluded taxonomies) and merge custom risks.
 
     Returns (all_risks, custom_risk_count); colliding custom risk ids are skipped with a warning.
+    With no Nexus data directory set, custom risks alone are used; with neither, the command fails
+    with setup instructions.
     """
-    from ai_atlas_nexus import AIAtlasNexus
+    from asago_policy_mapper import catalog
 
-    from asago_policy_mapper.taxonomy import apply_description_overrides
-
-    nexus = AIAtlasNexus(base_dir=nexus_base_dir)
-    all_risks = apply_description_overrides(
-        r for r in nexus.get_all_risks() if getattr(r, "isDefinedByTaxonomy", "") not in EXCLUDED_TAXONOMIES
-    )
+    if nexus_base_dir is None and loaded_custom_risks:
+        typer.echo(
+            "No Nexus data directory set (NEXUS_BASE_DIR / --nexus-base-dir) - using custom taxonomy risks only",
+            err=True,
+        )
+        nexus_risks = []
+    else:
+        try:
+            nexus_risks = catalog.load_nexus_risks(nexus_base_dir)
+        except catalog.NexusDataNotFoundError as exc:
+            _fail_validation(str(exc))
+    all_risks = [r for r in nexus_risks if getattr(r, "isDefinedByTaxonomy", "") not in EXCLUDED_TAXONOMIES]
 
     custom_risk_count = 0
     if loaded_custom_risks:
@@ -412,10 +420,16 @@ def extract(
         None,
         "--nexus-base-dir",
         envvar="NEXUS_BASE_DIR",
-        help="Optional override: path to an ai-atlas-nexus clone (defaults to the installed package data)",
+        help=(
+            "Path to an ai-atlas-nexus clone or its knowledge_graph folder: the source of the Nexus risk "
+            "catalog. Required unless only --custom-taxonomy risks are used"
+        ),
     ),
     custom_taxonomy: list[Path] = typer.Option(
-        [], "--custom-taxonomy", "-t", help="Custom taxonomy YAML file(s) to load alongside Nexus risks"
+        [],
+        "--custom-taxonomy",
+        "-t",
+        help="Custom taxonomy YAML file(s), loaded alongside the Nexus risks or on their own",
     ),
     check_risk_text: bool = typer.Option(
         False,
@@ -516,7 +530,7 @@ def extract(
     judge_prompt: str = typer.Option(
         "judge_risk",
         "--judge-prompt",
-        help="Judge prompt template name (judge_risk, judge_risk_gepa, judge_risk_gepa_demos)",
+        help="Judge prompt template name (judge_risk, judge_risk_gepa)",
     ),
     judge_context_tokens: int = typer.Option(
         0,
@@ -652,9 +666,9 @@ def extract(
     output.mkdir(parents=True, exist_ok=True)
 
     loaded_custom_risks = _load_custom_risks(custom_taxonomy)
-    # Normalize once for every consumer (catalog + mitigation loaders): a blank
-    # --nexus-base-dir / NEXUS_BASE_DIR behaves exactly like unset.
-    nexus_base_dir_override = nexus_base_dir or None
+    # Normalize once for every consumer (catalog + mitigation loaders): a blank or
+    # whitespace-only --nexus-base-dir / NEXUS_BASE_DIR behaves exactly like unset.
+    nexus_base_dir_override = (nexus_base_dir or "").strip() or None
     all_risks, custom_risk_count = _load_risk_catalog(nexus_base_dir_override, loaded_custom_risks)
     _warn_risk_text(all_risks, check_risk_text)
 

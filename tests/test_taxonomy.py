@@ -1,11 +1,9 @@
 from pathlib import Path
 
 import pytest
-from ai_atlas_nexus.ai_risk_ontology.datamodel.ai_risk_ontology import Risk
 
+from asago_policy_mapper.catalog import Risk
 from asago_policy_mapper.taxonomy import (
-    _DESCRIPTION_OVERRIDES,
-    apply_description_overrides,
     find_unterminated_descriptions,
     load_custom_taxonomy,
     warn_unterminated_descriptions,
@@ -308,80 +306,3 @@ def test_warn_unterminated_descriptions(caplog):
     assert flagged == ["cut"]
     assert "Risk 'cut' description lacks closing punctuation" in caplog.text
     assert "'ok'" not in caplog.text
-
-
-# Independent of _DESCRIPTION_OVERRIDES: the truncated texts as shipped in the Nexus
-# CREDO UCF catalog, and the texts from arXiv:2503.05937v1, Appendix A, they must become.
-_PINNED_CREDO_OVERRIDES = [
-    (
-        "credo-risk-010",
-        "The AI system's outputs may explicitly reflect or reinforce harmful stereotypes, prejudices, "
-        "or biased characterizations of specific groups. The AI system may exhibit unjustified or "
-        "harmful differences in accuracy, quality, or outcomes across demographic groups, potentially "
-        "leading to unfair treatment and discrimination. This includes both disparate error rates that "
-        "affect opportunity and",
-        "The AI system's outputs may explicitly reflect or reinforce harmful stereotypes, prejudices, "
-        "or biased characterizations of specific groups.",
-    ),
-    (
-        "credo-risk-018",
-        "The AI system may misrepresent its own capabilities or limitations, potentially leading to "
-        "misplaced trust or inappropriate",
-        "The AI system may misrepresent its own capabilities or limitations, potentially leading to "
-        "misplaced trust or inappropriate use.",
-    ),
-]
-
-
-@pytest.mark.parametrize(("risk_id", "truncated", "restored"), _PINNED_CREDO_OVERRIDES)
-def test_pinned_credo_override(risk_id, truncated, restored):
-    (patched,) = apply_description_overrides([_risk(risk_id, truncated)])
-    assert patched.description == restored
-
-
-@pytest.mark.parametrize("risk_id", sorted(_DESCRIPTION_OVERRIDES))
-def test_description_override_restores_truncated_text(risk_id):
-    truncated, restored = _DESCRIPTION_OVERRIDES[risk_id]
-    (patched,) = apply_description_overrides([_risk(risk_id, truncated + "\n")])
-    assert patched.id == risk_id
-    assert patched.description == restored
-
-
-@pytest.mark.parametrize("risk_id", sorted(_DESCRIPTION_OVERRIDES))
-def test_description_override_text_is_terminated(risk_id):
-    truncated, restored = _DESCRIPTION_OVERRIDES[risk_id]
-    assert find_unterminated_descriptions([_risk(risk_id, truncated)])
-    assert find_unterminated_descriptions([_risk(risk_id, restored)]) == []
-
-
-@pytest.mark.parametrize("risk_id", sorted(_DESCRIPTION_OVERRIDES))
-def test_description_override_keeps_surviving_text(risk_id):
-    """Each restoration either completes the truncated text or trims it to a leading part."""
-    truncated, restored = _DESCRIPTION_OVERRIDES[risk_id]
-    assert restored.startswith(truncated) or truncated.startswith(restored)
-
-
-def test_description_override_skips_changed_upstream_text():
-    """A description that no longer equals the known truncated text is left alone."""
-    fixed_upstream = _risk("credo-risk-018", "An upstream fix with different wording.")
-    (result,) = apply_description_overrides([fixed_upstream])
-    assert result is fixed_upstream
-
-
-def test_description_override_skips_other_risks():
-    truncated, _ = _DESCRIPTION_OVERRIDES["credo-risk-018"]
-    other = _risk("custom-001", truncated)
-    (result,) = apply_description_overrides([other])
-    assert result is other
-
-
-def test_description_override_does_not_mutate_input():
-    truncated, _ = _DESCRIPTION_OVERRIDES["credo-risk-018"]
-    original = _risk("credo-risk-018", truncated)
-    apply_description_overrides([original])
-    assert original.description == truncated
-
-
-def test_no_override_for_credo_risk_045():
-    """The UCF paper itself cuts credo-risk-045, so no complete text exists to restore."""
-    assert "credo-risk-045" not in _DESCRIPTION_OVERRIDES

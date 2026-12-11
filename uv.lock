@@ -246,7 +246,6 @@ name = "asago-policy-mapper"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "ai-atlas-nexus" },
     { name = "aiohttp" },
     { name = "docling" },
     { name = "jinja2" },
@@ -274,6 +273,7 @@ experiments = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "ai-atlas-nexus" },
     { name = "dspy" },
     { name = "mypy" },
     { name = "pytest" },
@@ -286,7 +286,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ai-atlas-nexus", specifier = "==1.2.5" },
     { name = "aiohttp", specifier = ">=3.14.0" },
     { name = "docling", specifier = ">=2.0,<3.0" },
     { name = "dspy", marker = "extra == 'experiments'", specifier = ">=2.0" },
@@ -309,6 +308,7 @@ provides-extras = ["experiments", "decision"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "ai-atlas-nexus", specifier = "==1.2.5" },
     { name = "dspy", specifier = ">=2.6" },
     { name = "mypy", specifier = ">=1.15" },
     { name = "pytest", specifier = ">=8.0" },

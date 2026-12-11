@@ -11,7 +11,7 @@ This semantic gap — from *"the model must not provide medical advice"* to `atl
 This software takes raw, unstructured policy documents and produces a **risk landscape**: a set of AI Risk Atlas Nexus risk identifiers with enrichments.
 
 - **Risk identification** — Identifies Nexus risk IDs (e.g., `atlas-hallucination`, `air-2024-0042`, `nist-ms-2.5`) directly from policy text
-- **Cross-taxonomy mapping** — A static SSSOM mapping (`src/asago_policy_mapper/data/risk_to_category.sssom.tsv`) maps extracted risks to category-level taxonomies (NIST AI RMF, OWASP Top 10 LLM, OWASP ASI, AILuminate)
+- **Cross-taxonomy mapping** — A static SSSOM mapping (`evals/mappings/risk_to_category.sssom.tsv`) maps extracted risks to category-level taxonomies (NIST AI RMF, OWASP Top 10 LLM, OWASP ASI, AILuminate)
 - **Evidence grounding** — Each identified risk is grounded to specific passages in the source document, providing traceability from risk to policy text
 - **Confidence scoring** — Each risk mapping includes a confidence score, enabling human review of uncertain mappings
 
@@ -82,7 +82,7 @@ flowchart LR
 The pipeline extracts **risk-level** risks (IBM Risk Atlas, Credo UCF, AIR 2024, MIT AI Risk Repository — ~486 specific risks). Evaluation runs at two tiers:
 
 - **Tier 1 (risk-level)**: precision/recall/F1 on exact risk ID matches against ground truth
-- **Tier 2 (category-level)**: risk IDs are mapped to category-level taxonomies (NIST AI RMF, OWASP Top 10 LLM, OWASP ASI) via a static SSSOM cross-taxonomy mapping (`src/asago_policy_mapper/data/risk_to_category.sssom.tsv`), then precision/recall/F1 is computed per category taxonomy
+- **Tier 2 (category-level)**: risk IDs are mapped to category-level taxonomies (NIST AI RMF, OWASP Top 10 LLM, OWASP ASI) via a static SSSOM cross-taxonomy mapping (`evals/mappings/risk_to_category.sssom.tsv`), then precision/recall/F1 is computed per category taxonomy
 
 Category-level eval answers "did we find the right risk themes?" — more forgiving than risk-level since finding *any* bias-related risk satisfies the NIST `harmful-bias-or-homogenization` category.
 
@@ -90,21 +90,21 @@ Per-taxonomy and category-level scores report `null` for a metric that is undefi
 
 ### Cross-Taxonomy Mapping
 
-`src/asago_policy_mapper/data/risk_to_category.sssom.tsv` is a static SSSOM file mapping 486 risk-level risks to 4 category-level taxonomies (NIST AI RMF 12 risks, OWASP LLM 10 risks, AILuminate 12 risks, OWASP ASI 10 risks). Built from Nexus mapping files + manually reviewed gap-fill for IBM agentic risks, Credo, MIT, and AIR 2024 (314 risks via group-level inheritance). Contains 802 entries; only strong predicates (exact/close/broadMatch) are used at eval time — relatedMatch is excluded.
+`evals/mappings/risk_to_category.sssom.tsv` is a static SSSOM file mapping 486 risk-level risks to 4 category-level taxonomies (NIST AI RMF 12 risks, OWASP LLM 10 risks, AILuminate 12 risks, OWASP ASI 10 risks). Built from Nexus mapping files + manually reviewed gap-fill for IBM agentic risks, Credo, MIT, and AIR 2024 (314 risks via group-level inheritance). Contains 802 entries; only strong predicates (exact/close/broadMatch) are used at eval time — relatedMatch is excluded. The file lives in the repository for evaluation and is not shipped in the package; `eval` skips the category-level metrics without it.
 
 ### Mitigation Index
 
 `src/asago_policy_mapper/data/atlas_risk_to_actions.yaml` maps 80 Atlas risk IDs to ~552 recommended mitigation actions across 3 frameworks:
 
-- **OWASP LLM Top 10 v2.0** (114 action-risk links) — `src/asago_policy_mapper/data/owasp_llm_2.0_actions_data.yaml`
-- **NIST AI RMF 600-1** (338 action-risk links) — `src/asago_policy_mapper/data/nist_ai_rmf_actions_to_atlas_data.yaml`
-- **AIUC-1** (100 action-risk links) — `src/asago_policy_mapper/data/aiuc1_actions_to_atlas_data.yaml`
+- **OWASP LLM Top 10 v2.0** (114 action-risk links) — `scripts/data/owasp_llm_2.0_actions_data.yaml` (kept in the repository for rebuilding the index, not shipped in the package, so OWASP actions carry no name or description in the output)
+- **NIST AI RMF 600-1** (338 action-risk links) — `scripts/data/nist_ai_rmf_actions_to_atlas_data.yaml`
+- **AIUC-1** (100 action-risk links) — `scripts/data/aiuc1_actions_to_atlas_data.yaml`
 
-All mappings are direct `hasRelatedRisk: atlas-*` — no transitive cross-framework hops. Each action is categorized as `technical`, `operational`, or `governance` via rules in `src/asago_policy_mapper/data/mitigation_categories.yaml`. Regenerate after data file changes: `python scripts/build_mitigation_index.py`
+All mappings are direct `hasRelatedRisk: atlas-*` — no transitive cross-framework hops. The index stores action ids only, with no names. Each action is categorized as `technical`, `operational`, or `governance` via rules in `scripts/data/mitigation_categories.yaml`. The three source files and the category rules live in `scripts/data/` for rebuilding the index and are not shipped in the package; only the generated index is. Regenerate after data file changes: `python scripts/build_mitigation_index.py`
 
 ### Prompt Templates
 
-LLM prompts are Jinja2 templates in `src/asago_policy_mapper/templates/prompts/` (rendered by `prompts.py::render_prompt()`). Each prompt requires a `*_user.j2` template and may optionally define a `*_system.j2` template; current prompt names with user templates are `judge_risk`, `judge_risk_gepa_demos`, `generate_queries`, `ground_evidence`, `ground_variants`, `ground_group`, and `causal_synthesis`.
+LLM prompts are Jinja2 templates in `src/asago_policy_mapper/templates/prompts/` (rendered by `prompts.py::render_prompt()`). Each prompt requires a `*_user.j2` template and may optionally define a `*_system.j2` template; current prompt names with user templates are `judge_risk`, `judge_risk_gepa`, `generate_queries`, `ground_evidence`, `ground_variants`, `ground_group`, and `causal_synthesis`.
 
 ## LLM Integration
 
@@ -261,11 +261,18 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
-The risk catalog ships with the [`ai-atlas-nexus`](https://pypi.org/project/ai-atlas-nexus/) PyPI package, pinned in `pyproject.toml` — no local clone is needed. `uv sync` installs the pinned version and its data together, so the catalog and the ontology models always match.
+### Nexus risk data
 
-The catalog content is pinned by tests: `tests/test_nexus_pin_equivalence.py` asserts the filtered population (560 risks), the per-taxonomy histogram and a sha256 fingerprint over the sorted per-risk `id`, `taxonomy`, `name` and `description` triples, so an upgrade that changes any of them fails the suite instead of shifting retrieval results silently. When you upgrade the pin deliberately, review the catalog diff (the slow test in that file compares old vs new content when `NEXUS_PIN_EQUIVALENCE_DIR` points at the old tree), then update the expected counts and fingerprint together — the re-measure command is in the file's comments.
+The package does not bundle the AI Atlas Nexus risk catalog. Clone the Nexus data and point `NEXUS_BASE_DIR` (or `--nexus-base-dir`) at the clone, or at its `src/ai_atlas_nexus/data/knowledge_graph` folder:
 
-Optional override: `NEXUS_BASE_DIR` env var or `--nexus-base-dir` flag points the pipeline at a local [ai-atlas-nexus](https://github.com/IBM/ai-atlas-nexus) clone checkout instead (an escape hatch for experimenting with unreleased data). The clone must be laid out like a checkout (`<clone>/src/ai_atlas_nexus/data`), and its data files are validated at startup against the ontology models of the installed library version — a mismatch fails with pydantic validation errors. An empty value behaves exactly like unset.
+```bash
+git clone --depth 1 --branch v1.2.5 https://github.com/IBM/ai-atlas-nexus
+export NEXUS_BASE_DIR=$PWD/ai-atlas-nexus
+```
+
+The same folder feeds the risk catalog and the Nexus-sourced mitigation data (NIST AI RMF and AIUC-1 action descriptions, MIT and CREDO mappings). The package reads the YAML files directly; it does not need the `ai-atlas-nexus` library at runtime. Without a Nexus folder, `extract` runs on `--custom-taxonomy` risks alone, or exits with setup instructions when none are given. An empty value behaves like unset.
+
+The tested Nexus version is 1.2.5. `ai-atlas-nexus==1.2.5` is a dev dependency used only by the tests: `tests/test_nexus_pin_equivalence.py` loads its data through the package's reader and asserts the filtered population (560 risks), the per-taxonomy histogram and a sha256 fingerprint over the sorted per-risk `id`, `taxonomy`, `name` and `description` triples, and compares the reader with the library field by field. When you move to a newer Nexus release deliberately, review the catalog diff (the slow test in that file compares old vs new content when `NEXUS_PIN_EQUIVALENCE_DIR` points at the old tree), then update the expected counts and fingerprint together — the re-measure command is in the file's comments.
 
 ## Usage
 
@@ -360,21 +367,8 @@ The description of `credo-risk-010` ("Stereotype perpetuation") ends with an
 incomplete copy of the `credo-risk-011` text. The source CSV the catalog was
 generated from has the same truncation.
 
-When `extract` loads the Nexus catalog, it restores these descriptions from the
-Credo AI Unified Control Framework paper (arXiv:2503.05937v1, Appendix A "Risk
-taxonomy" table, <https://arxiv.org/abs/2503.05937>). The overrides are in
-`taxonomy.py::_DESCRIPTION_OVERRIDES`, keyed by risk ID:
-
-- `credo-risk-018` gets the paper's full sentence (page 22).
-- `credo-risk-010` is trimmed to its own first sentence, which is the paper's
-  complete description (page 21).
-- `credo-risk-045` stays as shipped. The paper cuts this description at the same
-  point, so no complete wording is available.
-
-An override applies only while the loaded description still equals the known
-truncated text, so a fixed upstream catalog is never overwritten. Vendored Nexus
-data files are not modified. Pass `--check-risk-text` to list descriptions that
-still lack closing punctuation.
+These descriptions are used as loaded. Pass `--check-risk-text` to list descriptions that lack closing
+punctuation.
 
 ## Custom Taxonomies
 

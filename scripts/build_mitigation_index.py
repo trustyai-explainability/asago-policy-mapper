@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Build a unified atlas-risk-id → actions mitigation index.
 
-Reads 3 local data files with direct action → atlas-* risk mappings,
-assigns categories from data/mitigation_categories.yaml, and writes
-a single YAML index file.
+Reads 3 source files in scripts/data/ with direct action → atlas-* risk
+mappings, assigns categories from scripts/data/mitigation_categories.yaml,
+and writes a single YAML index file into the package data directory.
+
+The source files stay in the repository and are not shipped in the package
+(third-party text); only the generated index is.
 
 All transitive cross-framework mappings have been pre-resolved into
 the per-source data files. No Nexus dependency at build time.
@@ -30,8 +33,8 @@ def _load_yaml(path: Path) -> dict | list:
 # ── Category assignment ───────────────────────────────────────────────────
 
 
-def _load_categories(data_dir: Path) -> dict:
-    path = data_dir / "mitigation_categories.yaml"
+def _load_categories(source_dir: Path) -> dict:
+    path = source_dir / "mitigation_categories.yaml"
     if not path.exists():
         print(f"  WARNING: {path} not found, categories will be omitted")
         return {}
@@ -74,6 +77,9 @@ def _assign_labels(
 # ── Source collectors ─────────────────────────────────────────────────────
 
 
+# Source files kept in the repo for rebuilding the index; not shipped in the package.
+_SOURCE_DIR = Path(__file__).resolve().parent / "data"
+
 _SOURCES = [
     ("owasp_llm_2.0_actions_data.yaml", "owasp-llm-2.0"),
     ("nist_ai_rmf_actions_to_atlas_data.yaml", "nist-ai-rmf"),
@@ -96,10 +102,9 @@ def _collect_source(
     for action in raw.get("actions", []):
         atlas_risks = [r for r in action.get("hasRelatedRisk", []) if r.startswith("atlas-")]
         for risk_id in atlas_risks:
-            entry = {"id": action["id"], "source": source}
-            if action.get("name"):
-                entry["name"] = action["name"]
-            index[risk_id].append(entry)
+            # Ids only: action names come from third-party sources (the OWASP
+            # mitigation titles are CC BY-SA) and are not shipped in the package.
+            index[risk_id].append({"id": action["id"], "source": source})
             count += 1
     return count
 
@@ -139,14 +144,14 @@ def main():
     print("Collecting mitigations from 3 sources (all direct mappings):")
     source_stats = {}
     for filename, source in _SOURCES:
-        links = _collect_source(data_dir, filename, source, index)
+        links = _collect_source(_SOURCE_DIR, filename, source, index)
         label = source.upper().replace("-", " ").split()[0]
         source_stats[source] = links
         print(f"  {label:6s}: {links} action-risk links")
 
     index = _dedup_actions(index)
 
-    categories = _load_categories(data_dir)
+    categories = _load_categories(_SOURCE_DIR)
 
     labeled = 0
     unlabeled = 0

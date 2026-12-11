@@ -252,10 +252,8 @@ def _invoke_extract_capturing_retrieval(tmp_path, extra_args=(), env=None):
         captured["retrieval"] = kwargs["retrieval"]
         raise RuntimeError("stop after capture")
 
-    nexus = MagicMock()
-    nexus.return_value.get_all_risks.return_value = []
     with (
-        patch("ai_atlas_nexus.AIAtlasNexus", nexus),
+        patch("asago_policy_mapper.catalog.load_nexus_risks", return_value=[]),
         patch("asago_policy_mapper.extract.pipeline.run_extraction", fake_run_extraction),
     ):
         runner.invoke(
