@@ -103,9 +103,35 @@ def test_unreadable_file_is_skipped(tmp_path, caplog):
     assert "Skipping unreadable Nexus file" in caplog.text
 
 
+def test_files_are_merged_in_sorted_order(tmp_path):
+    """Files are read in sorted path order, so the later file's value wins on every filesystem."""
+    kg = tmp_path / "kg"
+    _write(kg / "b.yaml", {"entries": [{"id": "r", "description": "from b."}]})
+    _write(kg / "a.yaml", {"entries": [_risk("r", description="from a.")]})
+
+    assert load_nexus_risks(kg)[0].description == "from b."
+
+
+def test_glob_characters_in_path_are_literal(tmp_path):
+    kg = tmp_path / "build[1]" / "knowledge_graph"
+    _write(kg / "atlas.yaml", {"entries": [_risk("r")]})
+
+    assert [r.id for r in load_nexus_risks(kg)] == ["r"]
+
+
 def test_no_directory_set_raises_with_setup_hint():
     with pytest.raises(NexusDataNotFoundError, match="NEXUS_BASE_DIR"):
         load_nexus_risks(None)
+
+
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_blank_directory_raises_like_unset(blank, tmp_path, monkeypatch):
+    """A blank path is treated as unset instead of scanning the current directory."""
+    _write(tmp_path / "atlas.yaml", {"entries": [_risk("r")]})
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(NexusDataNotFoundError, match="NEXUS_BASE_DIR"):
+        load_nexus_risks(blank)
 
 
 def test_missing_directory_raises(tmp_path):

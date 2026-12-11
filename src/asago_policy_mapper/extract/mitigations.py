@@ -52,7 +52,7 @@ def _nexus_knowledge_graph_dir(nexus_base_dir: Path | str | None) -> Path | None
     ``nexus_base_dir`` is the same path the risk catalog is read from: a Nexus
     clone root or its knowledge_graph folder. Without it, only local data is used.
     """
-    if nexus_base_dir is None:
+    if nexus_base_dir is None or not str(nexus_base_dir).strip():
         return None
     return knowledge_graph_dir(nexus_base_dir)
 

@@ -90,15 +90,21 @@ def _comparable(value):
 
 
 def test_reader_matches_library():
-    """Our reader yields the library's risks: same ids, same order, same values for every model field."""
+    """Our reader yields the library's risks: same ids, same values for every model field.
+
+    Order is not compared: the library reads files in filesystem order, while the
+    reader sorts them so its output is the same on every machine.
+    """
     reader, library = load_nexus_risks(_pinned_data_dir()), _library_all_risks()
 
-    assert [r.id for r in reader] == [r.id for r in library]
+    assert len(reader) == len({r.id for r in reader})
+    assert sorted(r.id for r in reader) == sorted(r.id for r in library)
+    by_id = {r.id: r for r in library}
     mismatches = [
         (ours.id, field)
-        for ours, theirs in zip(reader, library)
+        for ours in reader
         for field in Risk.model_fields
-        if _comparable(getattr(ours, field)) != _comparable(getattr(theirs, field, None))
+        if _comparable(getattr(ours, field)) != _comparable(getattr(by_id[ours.id], field, None))
     ]
     assert mismatches == []
 

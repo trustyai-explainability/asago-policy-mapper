@@ -666,9 +666,9 @@ def extract(
     output.mkdir(parents=True, exist_ok=True)
 
     loaded_custom_risks = _load_custom_risks(custom_taxonomy)
-    # Normalize once for every consumer (catalog + mitigation loaders): a blank
-    # --nexus-base-dir / NEXUS_BASE_DIR behaves exactly like unset.
-    nexus_base_dir_override = nexus_base_dir or None
+    # Normalize once for every consumer (catalog + mitigation loaders): a blank or
+    # whitespace-only --nexus-base-dir / NEXUS_BASE_DIR behaves exactly like unset.
+    nexus_base_dir_override = (nexus_base_dir or "").strip() or None
     all_risks, custom_risk_count = _load_risk_catalog(nexus_base_dir_override, loaded_custom_risks)
     _warn_risk_text(all_risks, check_risk_text)
 

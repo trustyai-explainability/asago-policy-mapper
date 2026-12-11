@@ -14,9 +14,7 @@ the entries typed ``Risk`` are returned in first-seen order.
 
 from __future__ import annotations
 
-import glob
 import logging
-import os
 from pathlib import Path
 from typing import Any
 
@@ -99,9 +97,11 @@ def _load_entities(kg_dir: Path) -> list[tuple[str, dict[str, Any]]]:
     """Load and merge all entities under ``kg_dir`` as (collection, entity) pairs."""
     merged: dict[str, dict[str, Any]] = {}
     first_seen: list[tuple[str, str]] = []
-    for path in glob.glob(os.path.join(kg_dir, "**", "*.yaml"), recursive=True):
+    # Sorted so the merge order, and with it the result, is the same on every
+    # filesystem; rglob also treats glob characters in kg_dir as literal text.
+    for path in sorted(kg_dir.rglob("*.yaml")):
         try:
-            raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+            raw = yaml.safe_load(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, yaml.YAMLError) as exc:
             logger.warning("Skipping unreadable Nexus file %s: %s", path, exc)
             continue
@@ -128,7 +128,7 @@ def load_nexus_risks(base_dir: str | Path | None) -> list[Risk]:
     Raises NexusDataNotFoundError when no folder is given, the folder does not
     exist, or it holds no risk entries.
     """
-    if base_dir is None:
+    if base_dir is None or not str(base_dir).strip():
         raise NexusDataNotFoundError(f"No Nexus data directory set. {NEXUS_SETUP_HINT}")
     kg_dir = knowledge_graph_dir(base_dir)
     if not kg_dir.is_dir():

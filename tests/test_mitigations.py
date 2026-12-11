@@ -278,9 +278,10 @@ def test_build_risk_crossmap_reads_knowledge_graph_folder():
     assert len(crossmap) > 0
 
 
-def test_build_action_descriptions_without_nexus_is_empty():
-    """With no Nexus data path there are no action descriptions (no installed-package fallback)."""
-    assert build_action_descriptions(None) == {}
+@pytest.mark.parametrize("nexus_base_dir", [None, "", "   "])
+def test_build_action_descriptions_without_nexus_is_empty(nexus_base_dir):
+    """With no (or a blank) Nexus data path there are no action descriptions (no installed-package fallback)."""
+    assert build_action_descriptions(nexus_base_dir) == {}
 
 
 def test_build_risk_crossmap_without_nexus_uses_local_files_only(monkeypatch, tmp_path):
