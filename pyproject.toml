@@ -1,6 +1,6 @@
 [project]
 name = "asago-policy-mapper"
-version = "0.1.0"
+version = "0.1.0+rhaiv.1"
 description = "Policy risk extraction using AI Atlas Nexus risk taxonomy"
 readme = "README.md"
 license = "Apache-2.0"
